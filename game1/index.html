@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لعبة المحنكين </title>
+    <style>
+        body { 
+            background: url('my_bg.png') center/cover no-repeat fixed #1e1e24; 
+            color: white; 
+            text-align: center; 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            padding: 10px;
+            touch-action: manipulation;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1 { 
+            font-size: 32px; 
+            color: #deff9a; 
+            margin-bottom: 20px; 
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.9);
+        }
+
+        .screen {
+            background: rgba(28, 28, 35, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid rgba(222, 255, 154, 0.4);
+            backdrop-filter: blur(8px);
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            display: none;
+        }
+
+        .screen.active { display: block; }
+
+        .menu-btn {
+            background: #2c2c35;
+            border: 2px solid #deff9a;
+            color: white;
+            padding: 12px 20px;
+            margin: 10px auto;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            display: block;
+            width: 80%;
+            transition: 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .menu-btn:hover { background: #3a3a45; }
+        .menu-btn:active { background: #deff9a; color: black; }
+
+        .char-btn {
+            background: #3a3a45;
+            border: 1px solid #555;
+            color: white;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .char-btn.active {
+            background: #deff9a;
+            color: black;
+            font-weight: bold;
+            box-shadow: 0 0 10px #deff9a;
+        }
+
+        canvas { 
+            background: rgba(11, 11, 13, 0.8);
+            border: 3px solid #deff9a; 
+            display: block; 
+            margin: 0 auto; 
+            max-width: 100%; 
+            height: auto;
+            border-radius: 8px;
+        }
+
+        /* لوحة العدادات العلوية للعبة */
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            background: rgba(0,0,0,0.5);
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .about-text { text-align: right; line-height: 1.6; font-size: 16px; color: #eceff1; }
+
+        .mobile-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 8px;
+            width: 150px;
+            height: 150px;
+            margin: 10px auto 0 auto;
+        }
+        .control-btn {
+            background: rgba(44, 44, 53, 0.9);
+            border: 2px solid #deff9a;
+            color: white;
+            font-size: 22px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            cursor: pointer;
+        }
+        .control-btn:active { background: #deff9a; color: black; }
+        .up { grid-column: 2; grid-row: 1; }
+        .left { grid-column: 1; grid-row: 2; }
+        .right { grid-column: 3; grid-row: 2; }
+        .down { grid-column: 2; grid-row: 3; }
+    </style>
+</head>
+<body>
+
+    <div id="mainMenu" class="screen active">
+        <h1> المحنك 🎮</h1>
+        <button class="menu-btn" onclick="showScreen('gameScreen'); startGame();">شو رأيك نبلش زنا ؟؟</button>
+        <button class="menu-btn" onclick="showScreen('charScreen')">نقي واحد من المحنكين</button>
+        <button class="menu-btn" onclick="showScreen('aboutScreen')">خش اقرأ يا شر</button>
+    </div>
+
+    <div id="charScreen" class="screen">
+        <h2>اختر شخصيتك</h2>
+        <div style="margin: 20px 0;">
+            <button class="char-btn active" onclick="changeCharacter('images/rame.png', this)">المحنك 🍆</button>
+            <button class="char-btn" onclick="changeCharacter('images/yousef.png', this)">القسيس 🥔</button>
+            <button class="char-btn" onclick="changeCharacter('images/bander.png', this)">هوقن 🍋</button>
+        </div>
+        <button class="menu-btn" onclick="showScreen('mainMenu')">عودة للرئيسية</button>
+    </div>
+
+    <div id="aboutScreen" class="screen">
+        <h2>معلومات المطور</h2>
+        <div class="about-text">
+            <p><strong>الاسم:</strong> مطور لعبة المحنكين عمك وعم عيالك تعرف توكل زق وتروح تلعب تنصرف؟ </p>
+            <p><strong>المميزات الجديدة:</strong> شو اللميزات الي مستنيها ؟؟ انت بتوكلو اشي كلها لعبة دوده خش بطيزي </p>
+        </div>
+        <button class="menu-btn" onclick="showScreen('mainMenu')">عودة للرئيسية</button>
+    </div>
+
+    <div id="gameScreen" class="screen" style="max-width: 620px; padding: 15px;">
+        <div class="game-stats">
+            <div id="scoreDisplay">النتيجة: 0</div>
+            <div id="levelDisplay" style="color: #deff9a;">مستوى الحنكه: 1</div>
+            <div id="highScoreDisplay" style="color: #ffca28;">أعلى نتيجة يا خول: 0</div>
+        </div>
+        
+        <canvas id="gameCanvas" width="600" height="600"></canvas>
+        
+        <div class="mobile-controls">
+            <div class="control-btn up" onclick="setDirection('UP')">▲</div>
+            <div class="control-btn left" onclick="setDirection('LEFT')">◀</div>
+            <div class="control-btn right" onclick="setDirection('RIGHT')">▶</div>
+            <div class="control-btn down" onclick="setDirection('DOWN')">▼</div>
+        </div>
+        <button class="menu-btn" style="width: 50%; margin-top: 15px; padding: 8px;" onclick="stopGame(); showScreen('mainMenu');">انسحاب</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const box = 30; 
+        
+        let score = 0;
+        let highScore = localStorage.getItem("highScore") || 0; // تحميل أعلى نتيجة مخزنة
+        let level = 1;
+        let baseSpeed = 160; // السرعة الأساسية للمستوى الأول
+        let currentSpeed = baseSpeed;
+        
+        let snake = [];
+        let food = {};
+        let d = "UP"; 
+        let gameInterval = null; 
+        
+        let headImage = new Image();
+        headImage.src = "images/rame.png"; 
+
+        // تحديث شاشة أعلى نتيجة فور تشغيل الصفحة
+        document.getElementById("highScoreDisplay").innerHTML = "أعلى نتيجة: " + highScore;
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function changeCharacter(imagePath, buttonElement) {
+            headImage.src = imagePath;
+            document.querySelectorAll('.char-btn').forEach(btn => btn.classList.remove('active'));
+            buttonElement.classList.add('active');
+        }
+
+        document.addEventListener("keydown", direction);
+        function direction(event) {
+            if(event.keyCode == 37 && d != "RIGHT") d = "LEFT";
+            else if(event.keyCode == 38 && d != "DOWN") d = "UP";
+            else if(event.keyCode == 39 && d != "LEFT") d = "RIGHT";
+            else if(event.keyCode == 40 && d != "UP") d = "DOWN";
+        }
+
+        function setDirection(dir) {
+            if(dir == "LEFT" && d != "RIGHT") d = "LEFT";
+            else if(dir == "UP" && d != "DOWN") d = "UP";
+            else if(dir == "RIGHT" && d != "LEFT") d = "RIGHT";
+            else if(dir == "DOWN" && d != "UP") d = "DOWN";
+        }
+
+        function collision(head, array) {
+            for(let i = 1; i < array.length; i++) {
+                if(head.x == array[i].x && head.y == array[i].y) return true;
+            }
+            return false;
+        }
+
+        // توليد طعام عشوائي بنظام الاحتمالات والميزات المختلفة
+        function spawnFood() {
+            let rand = Math.random();
+            let foodType = "NORMAL"; // الافتراضي: طماطم عادية
+            let foodColor = "#e74c3c"; // أحمر
+
+            if (rand > 0.85) { 
+                foodType = "STRAWBERRY"; // فراولة نادرة تمنح نقاط كثيرة
+                foodColor = "#ff4081"; // وردي مشع
+            } else if (rand > 0.70) {
+                foodType = "PEPPER"; // فلفل حار يزيد السرعة مؤقتاً
+                foodColor = "#ffd600"; // أصفر ناري
+            }
+
+            food = {
+                x: Math.floor(Math.random() * 20) * box,
+                y: Math.floor(Math.random() * 20) * box,
+                type: foodType,
+                color: foodColor,
+                timer: foodType === "STRAWBERRY" ? 40 : null // الفراولة تختفي بعد 40 إطار إن لم تؤكل
+            };
+        }
+
+        function startGame() {
+            score = 0;
+            level = 1;
+            currentSpeed = baseSpeed;
+            document.getElementById("scoreDisplay").innerHTML = "النتيجة: " + score;
+            document.getElementById("levelDisplay").innerHTML = "المستوى: " + level;
+            d = "UP";
+            snake = [
+                {x: 10 * box, y: 10 * box, dir: "UP"},
+                {x: 10 * box, y: 11 * box, dir: "UP"},
+                {x: 10 * box, y: 12 * box, dir: "UP"}
+            ];
+            spawnFood();
+            
+            if(gameInterval) clearInterval(gameInterval);
+            gameInterval = setInterval(draw, currentSpeed);
+        }
+
+        function stopGame() {
+            if(gameInterval) clearInterval(gameInterval);
+        }
+
+        // دالة تحديث سرعة اللعبة عند الانتقال لمستوى جديد أو عند تأثير الفلفل
+        function updateGameSpeed(newSpeed) {
+            clearInterval(gameInterval);
+            gameInterval = setInterval(draw, newSpeed);
+        }
+
+        function drawRotatedImage(image, x, y, size, direction) {
+            ctx.save();
+            ctx.translate(x + size / 2, y + size / 2);
+            let angle = 0;
+            if (direction === "DOWN") angle = Math.PI;
+            else if (direction === "LEFT") angle = -Math.PI / 2;
+            else if (direction === "RIGHT") angle = Math.PI / 2;
+            else if (direction === "UP") angle = 0;
+            ctx.rotate(angle);
+            ctx.drawImage(image, -size / 2, -size / 2, size, size);
+            ctx.restore();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. إدارة موقت الفراولة النادرة
+            if (food.type === "STRAWBERRY" && food.timer !== null) {
+                food.timer--;
+                if (food.timer <= 0) spawnFood(); // تختفي وتظهر طعام آخر
+            }
+
+            // 2. رسم الدودة
+            for(let i = 0; i < snake.length; i++) {
+                drawRotatedImage(headImage, snake[i].x, snake[i].y, box, snake[i].dir);
+            }
+
+            // 3. رسم الطعام الملون مع تأثيرات بصرية بناء على نوعه
+            ctx.fillStyle = food.color;
+            ctx.beginPath();
+            if (food.type === "STRAWBERRY") {
+                // رسم الفراولة على شكل معين مميز
+                ctx.moveTo(food.x + box/2, food.y + 4);
+                ctx.lineTo(food.x + box - 4, food.y + box/2);
+                ctx.lineTo(food.x + box/2, food.y + box - 4);
+                ctx.lineTo(food.x + 4, food.y + box/2);
+            } else {
+                // رسم دائري عادي للطماطم والفلفل
+                ctx.arc(food.x + box/2, food.y + box/2, box/2 - 4, 0, Math.PI*2);
+            }
+            ctx.fill();
+
+            // رسم تأثير الوميض للفراولة قبل أن تختفي
+            if (food.type === "STRAWBERRY" && food.timer < 15 && food.timer % 2 === 0) {
+                ctx.fillStyle = "rgba(255,255,255,0.5)";
+                ctx.fill();
+            }
+
+            let snakeX = snake[0].x;
+            let snakeY = snake[0].y;
+
+            if( d == "LEFT") snakeX -= box;
+            if( d == "UP") snakeY -= box;
+            if( d == "RIGHT") snakeX += box;
+            if( d == "DOWN") snakeY += box;
+
+            // العبور من الحائط
+            if (snakeX < 0) snakeX = canvas.width - box;
+            else if (snakeX >= canvas.width) snakeX = 0;
+            if (snakeY < 0) snakeY = canvas.height - box;
+            else if (snakeY >= canvas.height) snakeY = 0;
+
+            // 4. التحقق من أكل الطعام وحساب النقاط والميزات
+            if(snakeX == food.x && snakeY == food.y) {
+                if (food.type === "STRAWBERRY") {
+                    score += 30; // نقاط مضاعفة
+                } else if (food.type === "PEPPER") {
+                    score += 20;
+                    // زيادة السرعة فوراً كعقوبة وتحدي (توقيت أقل يعني سرعة أكبر)
+                    updateGameSpeed(currentSpeed - 50); 
+                    // إعادة السرعة لطبيعتها بعد 3 ثوانٍ
+                    setTimeout(() => { updateGameSpeed(currentSpeed); }, 3000);
+                } else {
+                    score += 10; // الطماطم العادية
+                }
+
+                // تحديث العدادات والمستويات
+                document.getElementById("scoreDisplay").innerHTML = "النتيجة: " + score;
+                
+                // نظام مستويات: كل 50 نقطة يرتفع المستوى وتزيد الصعوبة المستمرة
+                let newLevel = Math.floor(score / 50) + 1;
+                if (newLevel !== level) {
+                    level = newLevel;
+                    document.getElementById("levelDisplay").innerHTML = "المستوى: " + level;
+                    currentSpeed = Math.max(80, baseSpeed - (level * 15)); // زيادة سرعة اللعبة الأساسية
+                    updateGameSpeed(currentSpeed);
+                }
+
+                // التحقق من أعلى نتيجة وحفظها
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem("highScore", highScore); // الحفظ في ذاكرة الجهاز
+                    document.getElementById("highScoreDisplay").innerHTML = "أعلى نتيجة: " + highScore;
+                }
+
+                spawnFood();
+            } else {
+                snake.pop(); 
+            }
+
+            let newHead = { x: snakeX, y: snakeY, dir: d };
+
+            if(collision(newHead, snake)) {
+                stopGame();
+                alert("انتهت اللعبة! نتيجتك: " + score + " ومستواك: " + level);
+                showScreen('mainMenu'); 
+            }
+
+            snake.unshift(newHead);
+        }
+    </script>
+</body>
+</html>
